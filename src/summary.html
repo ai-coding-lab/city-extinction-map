@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>消滅可能性都市マップ - Summary</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: #000;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+
+#app {
+  width: 390px;
+  height: 844px;
+  background: #000;
+  color: #fff;
+  font-family: 'Courier New', monospace;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Animated background — preview of extinction map */
+#app .bg-preview {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 60%, #1a0000 0%, #000 70%);
+  z-index: 0;
+}
+
+#app .bg-preview::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg, transparent, transparent 3px,
+    rgba(255,0,0,0.03) 3px, rgba(255,0,0,0.03) 4px
+  );
+}
+
+/* Pulse rings simulating city extinction */
+#app .pulse-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(255,30,30,0.4);
+  animation: ringPulse 3s ease-out infinite;
+  z-index: 1;
+}
+
+.pulse-ring:nth-child(1) { width: 60px; height: 60px; top: 38%; left: 28%; animation-delay: 0s; }
+.pulse-ring:nth-child(2) { width: 40px; height: 40px; top: 55%; left: 50%; animation-delay: 0.8s; }
+.pulse-ring:nth-child(3) { width: 50px; height: 50px; top: 32%; left: 65%; animation-delay: 1.6s; }
+.pulse-ring:nth-child(4) { width: 30px; height: 30px; top: 62%; left: 25%; animation-delay: 2.2s; }
+.pulse-ring:nth-child(5) { width: 45px; height: 45px; top: 48%; left: 72%; animation-delay: 0.4s; }
+
+@keyframes ringPulse {
+  0%   { transform: scale(0.5); opacity: 0.8; border-color: rgba(255,0,0,0.6); }
+  60%  { border-color: rgba(255,60,60,0.3); }
+  100% { transform: scale(2.5); opacity: 0; }
+}
+
+/* Japan silhouette dots */
+#app .city-dot {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #ff2020;
+  box-shadow: 0 0 6px #ff0000;
+  z-index: 2;
+  animation: dotExtinct 4s ease-in-out infinite;
+}
+
+.city-dot:nth-child(6)  { top: 35%; left: 24%; animation-delay: 0.0s; }
+.city-dot:nth-child(7)  { top: 41%; left: 31%; animation-delay: 0.5s; }
+.city-dot:nth-child(8)  { top: 30%; left: 60%; animation-delay: 1.0s; }
+.city-dot:nth-child(9)  { top: 52%; left: 45%; animation-delay: 1.5s; }
+.city-dot:nth-child(10) { top: 58%; left: 52%; animation-delay: 2.0s; }
+.city-dot:nth-child(11) { top: 44%; left: 68%; animation-delay: 2.5s; }
+.city-dot:nth-child(12) { top: 66%; left: 35%; animation-delay: 0.3s; }
+.city-dot:nth-child(13) { top: 70%; left: 42%; animation-delay: 1.2s; }
+
+@keyframes dotExtinct {
+  0%   { background: #ff2020; box-shadow: 0 0 6px #ff0000; opacity: 1; transform: scale(1); }
+  40%  { background: #ff6600; box-shadow: 0 0 20px #ff4400; transform: scale(2); opacity: 1; }
+  60%  { background: #ff0000; box-shadow: 0 0 30px #ff0000; transform: scale(1.5); }
+  100% { background: #111; box-shadow: none; opacity: 0.2; transform: scale(1); }
+}
+
+/* Year counter animation in background */
+#app .year-bg {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 180px;
+  font-weight: 900;
+  color: rgba(255,30,30,0.04);
+  z-index: 1;
+  user-select: none;
+  animation: yearBgCount 8s linear infinite;
+  letter-spacing: -10px;
+}
+
+@keyframes yearBgCount {
+  0%   { content: ''; opacity: 0.03; }
+  50%  { opacity: 0.06; }
+  100% { opacity: 0.03; }
+}
+
+/* Content */
+.content {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  padding: 0 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Title */
+.title-wrap {
+  text-align: center;
+  opacity: 0;
+  animation: fadeSlideIn 0.6s ease 0s forwards;
+}
+
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.title-en {
+  font-size: 13px;
+  letter-spacing: 5px;
+  color: #ff4444;
+  text-shadow: 0 0 8px #ff2222;
+  margin-bottom: 4px;
+}
+
+.title-ja {
+  font-size: 36px;
+  font-weight: 900;
+  color: #ff2020;
+  text-shadow:
+    0 0 10px #ff0000,
+    0 0 30px #ff2222,
+    0 0 60px #ff0000;
+  line-height: 1.2;
+}
+
+/* Overview diagram */
+.diagram-wrap {
+  opacity: 0;
+  animation: fadeSlideIn 0.6s ease 1.0s forwards;
+  text-align: center;
+}
+
+.diagram-svg {
+  width: 100%;
+  max-width: 320px;
+}
+
+/* Description */
+.desc {
+  font-size: 16px;
+  color: rgba(255,180,180,0.85);
+  text-align: center;
+  line-height: 1.6;
+  opacity: 0;
+  animation: fadeSlideIn 0.5s ease 1.2s forwards;
+  text-shadow: 0 0 4px rgba(255,100,100,0.3);
+}
+
+/* Prompt box */
+.prompt-box {
+  border: 1px solid rgba(255,30,30,0.3);
+  border-radius: 6px;
+  padding: 16px;
+  background: rgba(255,10,10,0.04);
+  opacity: 0;
+  animation: fadeSlideIn 0.5s ease 2.0s forwards;
+}
+
+.prompt-heading {
+  font-size: 13px;
+  letter-spacing: 3px;
+  color: #ff4444;
+  margin-bottom: 12px;
+  text-shadow: 0 0 6px #ff2222;
+}
+
+.prompt-item {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.prompt-arrow {
+  color: #ff4444;
+  flex-shrink: 0;
+  text-shadow: 0 0 6px #ff2222;
+}
+
+.prompt-text {
+  font-size: 14px;
+  color: rgba(255,200,200,0.9);
+  overflow: hidden;
+  white-space: nowrap;
+  width: 0;
+  border-right: 2px solid #ff4444;
+}
+
+.prompt-item:nth-child(2) .prompt-text {
+  animation: typing 1.0s steps(40, end) 3.0s forwards;
+}
+.prompt-item:nth-child(3) .prompt-text {
+  animation: typing 1.0s steps(40, end) 4.0s forwards;
+}
+.prompt-item:nth-child(4) .prompt-text {
+  animation: typing 1.0s steps(40, end) 5.0s forwards;
+}
+
+@keyframes typing {
+  from { width: 0; }
+  to   { width: 100%; }
+}
+
+/* Source */
+.source {
+  font-size: 11px;
+  color: #606060;
+  text-align: right;
+  opacity: 0;
+  animation: fadeSlideIn 0.4s ease 5.2s forwards;
+  letter-spacing: 1px;
+}
+
+/* Corner decorations */
+#app .corner { position: absolute; width: 16px; height: 16px; border-color: rgba(255,30,30,0.3); border-style: solid; z-index: 10; }
+#app .corner-tl { top: 8px; left: 8px; border-width: 1px 0 0 1px; }
+#app .corner-tr { top: 8px; right: 8px; border-width: 1px 1px 0 0; }
+#app .corner-bl { bottom: 8px; left: 8px; border-width: 0 0 1px 1px; }
+#app .corner-br { bottom: 8px; right: 8px; border-width: 0 1px 1px 0; }
+</style>
+</head>
+<body>
+<div id="app">
+
+<div class="bg-preview"></div>
+<div class="year-bg">2055</div>
+
+<!-- Pulse rings & dots -->
+<div class="pulse-ring"></div>
+<div class="pulse-ring"></div>
+<div class="pulse-ring"></div>
+<div class="pulse-ring"></div>
+<div class="pulse-ring"></div>
+<div class="city-dot"></div>
+<div class="city-dot"></div>
+<div class="city-dot"></div>
+<div class="city-dot"></div>
+<div class="city-dot"></div>
+<div class="city-dot"></div>
+<div class="city-dot"></div>
+<div class="city-dot"></div>
+
+<!-- Corner decorations -->
+<div class="corner corner-tl"></div>
+<div class="corner corner-tr"></div>
+<div class="corner corner-bl"></div>
+<div class="corner corner-br"></div>
+
+<div class="content">
+  <!-- Title -->
+  <div class="title-wrap">
+    <div class="title-en">DEMOGRAPHIC COLLAPSE SIMULATOR</div>
+    <div class="title-ja">消滅可能性<br>都市マップ</div>
+  </div>
+
+  <!-- Overview diagram (animated SVG) -->
+  <div class="diagram-wrap">
+    <svg class="diagram-svg" viewBox="0 0 300 80" xmlns="http://www.w3.org/2000/svg">
+      <!-- Timeline bar -->
+      <rect x="20" y="36" width="260" height="2" fill="rgba(255,30,30,0.2)" rx="1"/>
+      <!-- Animated fill -->
+      <rect x="20" y="36" width="0" height="2" fill="#ff2020" rx="1">
+        <animate attributeName="width" from="0" to="260" dur="4s" repeatCount="indefinite" calcMode="linear"/>
+      </rect>
+      <!-- Year labels -->
+      <text x="20" y="58" fill="rgba(255,100,100,0.6)" font-size="9" font-family="Courier New">2025</text>
+      <text x="258" y="58" fill="rgba(255,100,100,0.6)" font-size="9" font-family="Courier New">2100</text>
+      <!-- City dots disappearing -->
+      <circle cx="60" cy="25" r="5" fill="#ff2020">
+        <animate attributeName="fill" values="#ff2020;#ff6600;#111;#111" keyTimes="0;0.3;0.5;1" dur="4s" repeatCount="indefinite"/>
+        <animate attributeName="r" values="5;8;2;2" keyTimes="0;0.3;0.5;1" dur="4s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="1;1;0.1;0.1" keyTimes="0;0.3;0.5;1" dur="4s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="120" cy="20" r="5" fill="#ff2020">
+        <animate attributeName="fill" values="#1a3a1a;#ff6600;#111" keyTimes="0;0.5;0.7" dur="4s" begin="0.8s" repeatCount="indefinite"/>
+        <animate attributeName="r" values="5;9;2" keyTimes="0;0.5;0.7" dur="4s" begin="0.8s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="1;1;0.1" keyTimes="0;0.5;0.7" dur="4s" begin="0.8s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="190" cy="22" r="5" fill="#1a3a1a">
+        <animate attributeName="fill" values="#1a3a1a;#ff2020;#111" keyTimes="0;0.7;0.9" dur="4s" begin="0.4s" repeatCount="indefinite"/>
+        <animate attributeName="r" values="5;9;2" keyTimes="0;0.7;0.9" dur="4s" begin="0.4s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="255" cy="28" r="6" fill="#0d2b0d">
+        <animate attributeName="opacity" values="0.4;0.8;0.4" dur="3s" repeatCount="indefinite"/>
+      </circle>
+      <!-- Labels -->
+      <text x="50" y="10" fill="rgba(255,100,100,0.5)" font-size="8" font-family="Courier New">消滅</text>
+      <text x="248" y="20" fill="rgba(30,120,30,0.6)" font-size="8" font-family="Courier New">存続</text>
+    </svg>
+  </div>
+
+  <!-- Description -->
+  <div class="desc">
+    日本の人口減少により「消滅」する可能性がある<br>
+    都道府県を地図上でリアルタイムに可視化
+  </div>
+
+  <!-- Prompt box -->
+  <div class="prompt-box">
+    <div class="prompt-heading">▶ PROMPT (要約)</div>
+    <div class="prompt-item">
+      <span class="prompt-arrow">›</span>
+      <span class="prompt-text">消滅=若年女性人口50%超減少で定義</span>
+    </div>
+    <div class="prompt-item">
+      <span class="prompt-arrow">›</span>
+      <span class="prompt-text">D3.js+TopoJSONで47都道府県を描画</span>
+    </div>
+    <div class="prompt-item">
+      <span class="prompt-arrow">›</span>
+      <span class="prompt-text">消滅年に到達→ネオン爆発→漆黒に消灯</span>
+    </div>
+  </div>
+
+  <!-- Source -->
+  <div class="source">Data: 人口戦略会議「消滅可能性自治体」2024</div>
+</div>
+
+</div><!-- /#app -->
+</body>
+</html>

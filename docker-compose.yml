@@ -1,0 +1,6 @@
+services:
+  city-extinction-map:
+    build: .
+    ports:
+      - "8888:80"
+    restart: unless-stopped
